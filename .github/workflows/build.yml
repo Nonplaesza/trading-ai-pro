@@ -1,0 +1,39 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Extract ZIP
+        run: |
+          mkdir source
+          unzip -q TRADING_AI_PRO_Android_Source.zip -d source
+          find source -name settings.gradle.kts -exec dirname {} \; | head -1 > project.txt
+
+      - name: Build APK
+        run: |
+          cd "$(cat project.txt)"
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Trading-AI-PRO-APK
+          path: source/**/build/outputs/apk/debug/*.apk
